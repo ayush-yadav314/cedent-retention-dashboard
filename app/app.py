@@ -2,6 +2,7 @@
 import sys
 from pathlib import Path
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -67,5 +68,9 @@ rows = []
 for s in [0.3, 0.5, 0.7, 1.0]:
     sv = s * scored["exp_loss"] - cost
     rows.append({"success rate": f"{int(s * 100)}%", "expected saving (m)": sv[sv > 0].sum()})
-st.bar_chart(pd.DataFrame(rows).set_index("success rate"))
+chart = alt.Chart(pd.DataFrame(rows)).mark_bar().encode(
+    x=alt.X("success rate:N", sort=None, title="Action kaam karne ki probability"),
+    y=alt.Y("expected saving (m):Q", scale=alt.Scale(domainMin=0), title="Expected saving (million)"),
+)
+st.altair_chart(chart, width="stretch")
 st.caption("Ye model ki probabilities sahi maan kar nikala gaya andaaza hai. Pilot se hi pata chalega ki action sach me kaam karta hai.")

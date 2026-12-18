@@ -23,7 +23,12 @@ REASONS = {
 
 
 def load_history(path=None):
-    return pd.read_csv(path or ROOT / "data" / "cedents.csv")
+    path = Path(path) if path else ROOT / "data" / "cedents.csv"
+    if not path.exists():                     # file na ho to nakli data khud bana lo
+        from src.data import make_data
+        path.parent.mkdir(exist_ok=True)
+        make_data().to_csv(path, index=False)
+    return pd.read_csv(path)
 
 
 def train(history):
